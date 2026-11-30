@@ -1,5 +1,7 @@
 "use client";
 
+import { notFound } from "next/navigation";
+import { useUserPreferences } from "@/context/UserPreferencesContext";
 import useScores from "@/utils/useScores";
 import { footballGames, formatRecord, resultsBySeason, splitGames, takeUpcomingCards } from "@/utils/footballScores";
 import ScoresSection from "@/components/ScoresSection";
@@ -8,7 +10,12 @@ import ScoreApiLog from "@/components/ScoreApiLog";
 // One sport's page: live game, full upcoming schedule, then results grouped by
 // season with that season's record.
 export default function SportScores({ sport }) {
+  const { ready, canViewSport } = useUserPreferences();
   const scores = useScores([sport.id]);
+
+  if (ready && !canViewSport(sport.id)) {
+    notFound();
+  }
   const response = scores.responses[sport.id];
   const tag = (row) => ({ ...row, sport });
   const { live, upcoming, results } = splitGames(footballGames(response));

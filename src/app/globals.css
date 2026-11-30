@@ -212,6 +212,12 @@ input:focus { outline: 0; border-color: var(--purple-light); box-shadow: 0 0 0 2
 .form-notice.success { background: #22c55e22; color: #86efac; }
 .account-check { display: grid; place-items: center; height: 40px; width: 40px; margin-bottom: 16px; border-radius: 50%; background: #22c55e22; color: var(--success); font-size: 20px; font-weight: 800; }
 .account-email { margin: 0 0 20px; color: var(--gold); font-size: 14px; overflow-wrap: anywhere; }
+.preference-picker-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; border: 0; }
+.preference-chip { padding: 10px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-raised); color: var(--foreground); font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.preference-chip:hover { border-color: var(--purple-light); }
+.preference-chip.is-selected { border-color: var(--gold); background: linear-gradient(145deg, #5a3d8f, var(--purple-deep)); color: #fff; }
+.settings-sign-out { margin-top: 20px; background: transparent; color: var(--foreground); border: 1px solid var(--border); }
+.settings-sign-out:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
 
 .scores-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; }
 .scores-toolbar-actions { display: flex; align-items: center; gap: 12px; }

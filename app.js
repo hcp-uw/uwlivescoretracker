@@ -144,7 +144,7 @@ const accountDirectory = serverSecretKey
   ? createServerSupabaseClient()
   : null;
 
-app.use("/auth", createUserRouter({ supabase, accountDirectory }));
+app.use("/auth", createUserRouter({ supabase, accountDirectory, requireAuth }));
 app.use("/score", optionalAuth, require("./api/score").Router); // public; see optionalAuth
 
 app.head("/", (req, res) => res.status(200).end()); // Possible keepalive

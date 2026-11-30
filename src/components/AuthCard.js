@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { signIn, signUp } from "@/api/UserAPI";
+import { useRouter } from "next/navigation";
+import { fetchPreferences, signIn, signUp } from "@/api/UserAPI";
 import { getSupabaseClient } from "@/utils/supabaseClient";
 
 function errorMessage(error) {
@@ -13,6 +14,7 @@ function errorMessage(error) {
 }
 
 export default function AuthCard() {
+  const router = useRouter();
   const [mode, setMode] = useState("signin");
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -71,6 +73,12 @@ export default function AuthCard() {
         : await signIn({ identifier: values.get("identifier").trim(), password });
       if (result.session?.user) {
         setUser(result.session.user);
+        try {
+          const { sportIds } = await fetchPreferences();
+          router.push(sportIds?.length ? "/" : "/onboarding");
+        } catch {
+          router.push("/onboarding");
+        }
       } else if (creatingAccount) {
         setMode("signin");
         setNotice({ type: "success", text: "Check your email to confirm your account, then come back to sign in." });

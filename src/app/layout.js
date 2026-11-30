@@ -1,5 +1,6 @@
 import { Montserrat } from "next/font/google";
 import "./globals.css";
+import AppProviders from "@/components/AppProviders";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import SportNav from "@/components/SportNav";
@@ -19,10 +20,12 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className={`app-shell ${montserrat.className}`}>
-        <SiteHeader />
-        <SportNav />
-        {children}
-        <SiteFooter />
+        <AppProviders>
+          <SiteHeader />
+          <SportNav />
+          {children}
+          <SiteFooter />
+        </AppProviders>
       </body>
     </html>
   );

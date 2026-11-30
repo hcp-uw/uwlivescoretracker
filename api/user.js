@@ -1,6 +1,7 @@
 const express = require("express");
+const { normalizeSportIds } = require("../server/sports");
 
-function createUserRouter({ supabase, accountDirectory }) {
+function createUserRouter({ supabase, accountDirectory, requireAuth }) {
   const router = express.Router();
 
   router.post("/signup", async (req, res) => {
@@ -57,6 +58,46 @@ function createUserRouter({ supabase, accountDirectory }) {
     }
 
     return res.status(200).json({ user: data.user, session: data.session });
+  });
+
+  router.get("/preferences", requireAuth, async (req, res) => {
+    const { data, error } = await req.supabase
+      .from("user_sport_preferences")
+      .select("sport_ids")
+      .eq("user_id", req.user.id)
+      .maybeSingle();
+
+    if (error) {
+      return res.status(503).json({ error: "Unable to load sport preferences." });
+    }
+
+    return res.status(200).json({ sportIds: data?.sport_ids ?? null });
+  });
+
+  router.put("/preferences", requireAuth, async (req, res) => {
+    const normalized = normalizeSportIds(req.body?.sportIds);
+    if (normalized.error) {
+      return res.status(400).json({ error: normalized.error });
+    }
+
+    const { data, error } = await req.supabase
+      .from("user_sport_preferences")
+      .upsert(
+        {
+          user_id: req.user.id,
+          sport_ids: normalized.sportIds,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" }
+      )
+      .select("sport_ids")
+      .single();
+
+    if (error) {
+      return res.status(503).json({ error: "Unable to save sport preferences." });
+    }
+
+    return res.status(200).json({ sportIds: data.sport_ids });
   });
 
   return router;

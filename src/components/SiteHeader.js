@@ -3,16 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SportSearch from "@/components/SportSearch";
+import { useUserPreferences } from "@/context/UserPreferencesContext";
 
 // Sport links live in SportNav below this bar.
-const NAV_LINKS = [
-  { href: "/login", label: "Sign in" },
-];
-
-// Top bar shown on every page. Scores are public, so sign-in is optional and
-// kept on its own page.
 export default function SiteHeader() {
   const pathname = usePathname();
+  const { session } = useUserPreferences();
 
   return (
     <header className="site-header">
@@ -27,16 +23,23 @@ export default function SiteHeader() {
         <div className="site-header-actions">
           <SportSearch />
           <nav className="site-nav" aria-label="Main">
-            {NAV_LINKS.map((link) => (
+            {session ? (
               <Link
-                key={link.href}
-                href={link.href}
+                href="/settings"
                 className="site-nav-link sign-in-link"
-                aria-current={pathname === link.href ? "page" : undefined}
+                aria-current={pathname === "/settings" ? "page" : undefined}
               >
-                {link.label}
+                Settings
               </Link>
-            ))}
+            ) : (
+              <Link
+                href="/login"
+                className="site-nav-link sign-in-link"
+                aria-current={pathname === "/login" ? "page" : undefined}
+              >
+                Sign in
+              </Link>
+            )}
           </nav>
         </div>
       </div>

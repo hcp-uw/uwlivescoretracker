@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useUserPreferences } from "@/context/UserPreferencesContext";
 import { SPORTS } from "@/utils/sports";
 
 function sportHref(id) {
@@ -10,6 +11,7 @@ function sportHref(id) {
 
 // Expandable search for jumping to scored sports and previewing upcoming ones.
 export default function SportSearch() {
+  const { session, canViewSport } = useUserPreferences();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const router = useRouter();
@@ -51,8 +53,14 @@ export default function SportSearch() {
     };
   }, [open]);
 
+  function sportDisabled(sport) {
+    if (!sport.hasScores) return true;
+    if (session && !canViewSport(sport.id)) return true;
+    return false;
+  }
+
   function choose(sport) {
-    if (!sport.hasScores) return;
+    if (sportDisabled(sport)) return;
     router.push(sportHref(sport.id));
     setOpen(false);
     setQuery("");
@@ -95,11 +103,14 @@ export default function SportSearch() {
                 <button
                   type="button"
                   className="sport-search-option"
-                  disabled={!sport.hasScores}
+                  disabled={sportDisabled(sport)}
                   onClick={() => choose(sport)}
                 >
                   <span>{sport.name}</span>
                   {!sport.hasScores && <span className="sport-search-soon">Coming soon</span>}
+                  {sport.hasScores && session && !canViewSport(sport.id) && (
+                    <span className="sport-search-soon">Not in your nav</span>
+                  )}
                 </button>
               </li>
             ))}
