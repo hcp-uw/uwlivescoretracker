@@ -30,4 +30,14 @@ async function persistSession(session) {
   }
 }
 
-export { signIn, signUp };
+async function fetchPreferences() {
+  const response = await AxiosInstance.get("/auth/preferences");
+  return response.data;
+}
+
+async function savePreferences(sportIds) {
+  const response = await AxiosInstance.put("/auth/preferences", { sportIds });
+  return response.data;
+}
+
+export { signIn, signUp, fetchPreferences, savePreferences };

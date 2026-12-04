@@ -2,23 +2,28 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SCORED_SPORTS } from "@/utils/sports";
+import { useVisibleSports } from "@/context/UserPreferencesContext";
 
-const LINKS = [
-  { href: "/", label: "Today" },
-  ...SCORED_SPORTS.map((sport) => ({ href: `/sports/${sport.id}`, label: sport.name })),
-];
-
-// Secondary navigation under the site header. Lists only sports that have
-// scores; it scrolls sideways on narrow screens rather than wrapping.
+// Secondary navigation under the site header. Today is always shown; other tabs
+// follow signed-in sport preferences.
 export default function SportNav() {
   const pathname = usePathname();
+  const visibleSports = useVisibleSports();
+  const links = [
+    { href: "/", label: "Today" },
+    ...visibleSports.map((sport) => ({ href: `/sports/${sport.id}`, label: sport.name })),
+  ];
+
   return (
     <nav className="sport-nav" aria-label="Sports">
       <div className="sport-nav-inner">
-        {LINKS.map((link) => (
-          <Link key={link.href} href={link.href} className="sport-nav-link"
-            aria-current={pathname === link.href ? "page" : undefined}>
+        {links.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="sport-nav-link"
+            aria-current={pathname === link.href ? "page" : undefined}
+          >
             {link.label}
           </Link>
         ))}

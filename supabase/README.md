@@ -135,3 +135,13 @@ token when one is sent and the publishable (anon) key otherwise.
 Apply it with `npm run supabase:push` before deploying the public pages. Until
 then, signed-out visitors get "Stored scores are temporarily unavailable" and
 signed-in users still see scores.
+
+## Sport preferences
+
+`20261121000000_user_sport_preferences.sql` stores each signed-in user's chosen
+sport tabs (`sport_ids` array). Row-level security limits read and write to
+`auth.uid()`. The Express `GET`/`PUT` `/auth/preferences` routes use the
+caller's bearer token and `req.supabase`.
+
+Apply with `npm run supabase:push` before onboarding or settings will return
+503 until the table exists. No row means onboarding is not complete yet.
